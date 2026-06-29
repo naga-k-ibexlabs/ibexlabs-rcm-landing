@@ -1,6 +1,6 @@
 # IbexLabs RCM Landing Page
 
-A static single-page site for IbexLabs — credibility asset for RCM workflow automation discovery conversations.
+A static single-page site for IbexLabs: a credibility asset for RCM workflow automation discovery conversations.
 
 ## Preview locally
 
@@ -24,7 +24,7 @@ Edit `window.SITE_CONFIG.bookingUrl` to swap the calendar link, and `window.SITE
 
 ## Styling
 
-Visual styling is owned by the frontend-design pass (a later task). The markup is intentionally minimal and semantic. Tailwind CSS is loaded via CDN — no build step required.
+Visual styling is owned by the frontend-design pass (a later task). The markup is intentionally minimal and semantic. Tailwind CSS is loaded via CDN; no build step is required.
 
 ## Deployment
 

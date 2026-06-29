@@ -1,4 +1,4 @@
-// toggle.js — audience toggle logic
+// toggle.js: audience toggle logic
 
 document.addEventListener('DOMContentLoaded', () => {
   // Wire hero CTA href from site config
