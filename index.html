@@ -20,19 +20,31 @@
       <div class="flex justify-center gap-3 mb-10" role="group" aria-label="Select your audience">
         <button
           data-audience="providers"
+          aria-pressed="false"
           class="px-4 py-2 rounded border border-gray-300 text-sm font-medium hover:border-blue-600 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600"
         >Medical Providers</button>
         <button
           data-audience="billing"
+          aria-pressed="false"
           class="px-4 py-2 rounded border border-gray-300 text-sm font-medium hover:border-blue-600 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600"
         >Billing Departments</button>
       </div>
 
       <!-- Hero headline and subhead -->
-      <h1 id="hero-headline" class="text-4xl font-bold tracking-tight text-gray-900 max-w-3xl mx-auto mb-5">
+      <h1
+        id="hero-headline"
+        data-providers="Get paid faster — without pulling your clinical team into billing."
+        data-billing="Recover more of the denials you're forced to write off."
+        class="text-4xl font-bold tracking-tight text-gray-900 max-w-3xl mx-auto mb-5"
+      >
         Cleaner claims, faster recovery — with a human in the loop.
       </h1>
-      <p id="hero-subhead" class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+      <p
+        id="hero-subhead"
+        data-providers="Our billing specialists handle every exception before submission, so your clinical team stays focused on patients while claims move cleanly through the cycle."
+        data-billing="IbexLabs specialists review flagged denials alongside intelligent automation — so your team works fewer rework queues and recovers more of what's owed."
+        class="text-lg text-gray-600 max-w-2xl mx-auto mb-8"
+      >
         IbexLabs pairs intelligent claim processing with trained billing specialists who review every exception — so errors are caught before submission, denials stay low, and your revenue cycle moves forward.
       </p>
 
