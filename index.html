@@ -57,8 +57,158 @@
 
     </section>
 
-    <section id="reality">
-      <!-- Reality (claims lifecycle) section: filled in by a later task -->
+    <section id="reality" class="py-20 px-6 bg-gray-50">
+      <div class="max-w-4xl mx-auto">
+
+        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-4">
+          Where the claims workflow actually leaks time
+        </h2>
+
+        <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+          The real cost in a denied claim isn't EDI parsing or interpreting a CARC code —
+          it's the hours spent hunting for evidence across systems and organizations, then
+          assembling a packet that meets payer-specific requirements. Every other step in
+          the 16-step cycle is manageable. Steps 10 and 12 are where the time goes.
+        </p>
+
+        <ol class="space-y-3">
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">1</span>
+            <div>
+              <span class="font-semibold text-gray-800">Registration / Intake</span>
+              <span class="text-gray-600"> — Collect patient demographics, insurance card, and referral info at the front desk and enter it into the practice management system.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">2</span>
+            <div>
+              <span class="font-semibold text-gray-800">Eligibility Check (270/271)</span>
+              <span class="text-gray-600"> — Verify the patient's insurance coverage, plan details, deductible, and whether a prior authorization is required for the planned service.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">3</span>
+            <div>
+              <span class="font-semibold text-gray-800">Prior Authorization / Referral Check</span>
+              <span class="text-gray-600"> — Submit an auth request with clinical justification to the payer or UM vendor and attach the approval number to the patient record before the service is performed.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">4</span>
+            <div>
+              <span class="font-semibold text-gray-800">Documentation, Coding, Charge Capture</span>
+              <span class="text-gray-600"> — Verify that CPT codes, ICD-10 diagnoses, modifiers, and units are fully supported by the clinical documentation before claim creation.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">5</span>
+            <div>
+              <span class="font-semibold text-gray-800">Claim Creation (837P)</span>
+              <span class="text-gray-600"> — The PM/RCM system assembles the 837P electronic claim with all patient, provider, and service-line data.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">6</span>
+            <div>
+              <span class="font-semibold text-gray-800">Claim Scrubbing &amp; Submission</span>
+              <span class="text-gray-600"> — Send the claim through the clearinghouse, resolve any front-end rejections, and confirm acceptance via 999/277CA before the timely-filing clock runs out.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">7</span>
+            <div>
+              <span class="font-semibold text-gray-800">Claim Status Check (276/277)</span>
+              <span class="text-gray-600"> — Poll the payer for claim status and surface any stuck or pending claims into a follow-up queue with a suggested next action.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">8</span>
+            <div>
+              <span class="font-semibold text-gray-800">Remittance / Denial Received (835)</span>
+              <span class="text-gray-600"> — Parse the 835 ERA to classify each claim as paid, partial, denied, or takeback and route denials to the denial work queue.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">9</span>
+            <div>
+              <span class="font-semibold text-gray-800">Denial Triage</span>
+              <span class="text-gray-600"> — Review each denial and decide the correct path: retro-auth, corrected resubmission, reconsideration, formal appeal, or write-off.</span>
+            </div>
+          </li>
+
+          <li data-highlight="true" class="flex gap-4 p-4 bg-amber-50 rounded border border-amber-300">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 text-white text-sm font-semibold flex items-center justify-center">10</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold text-gray-900">Evidence Gathering</span>
+                <span class="text-xs font-semibold uppercase tracking-wide bg-amber-500 text-white px-2 py-0.5 rounded">Biggest time sink</span>
+              </div>
+              <span class="text-gray-700">Collect the documents required to support the appeal — physician order, radiology read, conservative-care notes, payer medical-necessity policy — often spanning multiple organizations and EHRs.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">11</span>
+            <div>
+              <span class="font-semibold text-gray-800">Path Decision: Corrected Claim vs. Reconsideration vs. Appeal</span>
+              <span class="text-gray-600"> — Choose the right submission route based on the denial reason, payer rules, and deadlines, then format the request accordingly.</span>
+            </div>
+          </li>
+
+          <li data-highlight="true" class="flex gap-4 p-4 bg-amber-50 rounded border border-amber-300">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 text-white text-sm font-semibold flex items-center justify-center">12</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold text-gray-900">Packet Drafting</span>
+                <span class="text-xs font-semibold uppercase tracking-wide bg-amber-500 text-white px-2 py-0.5 rounded">Biggest time sink</span>
+              </div>
+              <span class="text-gray-700">Write a medical-necessity narrative tied to documented clinical findings and attach all supporting evidence per payer-specific requirements.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">13</span>
+            <div>
+              <span class="font-semibold text-gray-800">Submission of the Appeal / Retro-Auth Packet</span>
+              <span class="text-gray-600"> — Log into the correct payer portal (or fax/mail channel), upload the packet, and capture the confirmation number.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">14</span>
+            <div>
+              <span class="font-semibold text-gray-800">Follow-Up Tracking</span>
+              <span class="text-gray-600"> — Set a follow-up date, monitor for payer response, and chase the case if no decision arrives before the deadline.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">15</span>
+            <div>
+              <span class="font-semibold text-gray-800">Re-Adjudication and Payment Posting</span>
+              <span class="text-gray-600"> — Post the approved payment to the account, reconcile against the contractual allowed amount, and mark the denial case resolved.</span>
+            </div>
+          </li>
+
+          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">16</span>
+            <div>
+              <span class="font-semibold text-gray-800">Root-Cause Analytics and Prevention</span>
+              <span class="text-gray-600"> — Analyze resolved denials to identify repeat (payer × CPT × ordering-clinic) patterns and push upstream workflow fixes to prevent future denials.</span>
+            </div>
+          </li>
+
+        </ol>
+      </div>
     </section>
 
     <section id="helps">
