@@ -4,206 +4,444 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IbexLabs: RCM Workflow Automation</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body>
 
-  <header>
-    <span>IbexLabs</span>
-    <nav><!-- nav placeholder --></nav>
+  <!-- Inline SVG favicon: teal rounded square with a mono check/claim mark -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B7A8C'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Source Serif 4 (display), IBM Plex Sans (body/UI), IBM Plex Mono (codes/labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#F5F8F9',
+            surface: '#FFFFFF',
+            line: '#D7E3E6',
+            ink: '#0E2A31',
+            muted: '#5B7480',
+            teal: '#0B7A8C',
+            'teal-700': '#095E6C',
+            'teal-deep': '#07252B',
+            flag: '#B45309',
+            denial: '#B23A48',
+          },
+          fontFamily: {
+            serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #F5F8F9;
+      --surface: #FFFFFF;
+      --line: #D7E3E6;
+      --ink: #0E2A31;
+      --muted: #5B7480;
+      --teal: #0B7A8C;
+      --teal-700: #095E6C;
+      --teal-deep: #07252B;
+      --flag: #B45309;
+      --denial: #B23A48;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+
+    h1, h2, h3 { font-family: "Source Serif 4", Georgia, serif; }
+
+    /* Visible keyboard focus everywhere */
+    :focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    /* On dark surfaces, focus ring switches to light */
+    .on-dark :focus-visible { outline-color: #6FD3E0; }
+
+    /* Mono status-line eyebrow: colored dot + uppercase mono label */
+    .eyebrow {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      flex: none;
+    }
+    .eyebrow--denial { color: var(--denial); }
+    .eyebrow--flag { color: var(--flag); }
+    .eyebrow--light { color: #6FD3E0; }
+
+    /* Segmented audience control */
+    .seg-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .seg-btn {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 0.5rem 1.1rem;
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      transition: background-color .18s ease, color .18s ease;
+    }
+    .seg-btn:hover { color: var(--teal); }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    /* Mono code/label helpers */
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+    /* Hero claim-status card (signature element) */
+    .claim-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 1px 0 rgba(14,42,49,.03), 0 18px 40px -28px rgba(7,37,43,.45);
+      overflow: hidden;
+    }
+    .claim-card__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: .7rem 1rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .claim-tag {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      padding: .32rem .6rem;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+    .pill--denied { color: var(--denial); border-color: rgba(178,58,72,.35); background: rgba(178,58,72,.07); }
+    .pill--resolved { color: var(--teal-700); border-color: rgba(11,122,140,.35); background: rgba(11,122,140,.08); }
+    .pill__dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: none; }
+
+    .tick {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: .25rem .5rem;
+      border: 1px dashed var(--line);
+      border-radius: 5px;
+      background: var(--bg);
+    }
+
+    /* Credential chips (mono bordered pills) on dark trust section */
+    .chip {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      padding: .45rem .8rem;
+      border: 1px solid rgba(111,211,224,.32);
+      border-radius: 7px;
+      color: #CFE8EC;
+      background: rgba(255,255,255,.03);
+    }
+
+    /* Hide the role hint once a role is selected (no JS needed) */
+    body:has([data-audience][aria-pressed="true"]) .role-hint { display: none; }
+
+    /* Restrained motion, only when the user has not asked to reduce it */
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal { opacity: 0; transform: translateY(10px); animation: reveal .6s ease forwards; }
+      .reveal-1 { animation-delay: .05s; }
+      .reveal-2 { animation-delay: .14s; }
+      .reveal-3 { animation-delay: .22s; }
+      .reveal-4 { animation-delay: .30s; }
+      @keyframes reveal { to { opacity: 1; transform: none; } }
+    }
+  </style>
+</head>
+<body class="font-sans bg-bg text-ink antialiased">
+
+  <header class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur supports-[backdrop-filter]:bg-bg/70">
+    <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+      <span class="font-semibold tracking-tight text-ink">IbexLabs</span>
+      <span class="mono text-[0.68rem] uppercase tracking-[0.14em] text-muted">RCM Workflow Layer</span>
+      <nav><!-- nav placeholder --></nav>
+    </div>
   </header>
 
   <main>
-    <section id="hero" class="py-20 px-6 text-center">
+    <section id="hero" class="px-6 pt-16 pb-20 md:pt-20 md:pb-24">
+      <div class="max-w-5xl mx-auto">
 
-      <!-- Audience toggle -->
-      <div class="flex justify-center gap-3 mb-10" role="group" aria-label="Select your audience">
-        <button
-          data-audience="providers"
-          aria-pressed="false"
-          class="px-4 py-2 rounded border border-gray-300 text-sm font-medium hover:border-blue-600 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600"
-        >Medical Providers</button>
-        <button
-          data-audience="billing"
-          aria-pressed="false"
-          class="px-4 py-2 rounded border border-gray-300 text-sm font-medium hover:border-blue-600 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600"
-        >Billing Departments</button>
+        <!-- Audience toggle: segmented control -->
+        <div class="flex justify-center md:justify-start mb-10 reveal reveal-1">
+          <div class="seg-group" role="group" aria-label="Select your audience">
+            <button
+              data-audience="providers"
+              aria-pressed="false"
+              class="seg-btn"
+            >Medical Providers</button>
+            <button
+              data-audience="billing"
+              aria-pressed="false"
+              class="seg-btn"
+            >Billing Departments</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-10 lg:gap-14 items-center">
+
+          <!-- Copy column -->
+          <div>
+            <p class="eyebrow reveal reveal-1">Cleaner claims, faster recovery</p>
+
+            <h1
+              id="hero-headline"
+              data-providers="Get paid faster, without pulling your clinical team into billing."
+              data-billing="Recover more of the denials you're forced to write off."
+              class="font-semibold tracking-tight text-ink mb-5 reveal reveal-2"
+              style="font-size: clamp(2.3rem, 5vw, 3.4rem); line-height: 1.08;"
+            >
+              Cleaner claims, faster recovery, with a human in the loop.
+            </h1>
+            <p
+              id="hero-subhead"
+              data-providers="Denied claims delay your cash and pull clinical staff into records-hunting. The system does that legwork (assembling the evidence and drafting the appeal) so your team reviews and approves instead of chasing."
+              data-billing="Recoverable denials get abandoned when the queue is deep. The system triages denials, assembles the evidence, and drafts the packet, so your team works more cases and writes off less of what's owed."
+              class="text-muted mb-8 reveal reveal-3"
+              style="font-size: 1.0625rem; line-height: 1.65; max-width: 34rem;"
+            >
+              A supervised workflow layer that helps your team submit cleaner claims and recover more denied revenue. It drafts and assembles the evidence, while your billing staff stay in control of every submission.
+            </p>
+
+            <a
+              id="hero-cta"
+              href="#"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-teal text-white font-medium rounded-lg hover:bg-teal-700 transition-colors reveal reveal-4"
+            >
+              Book 20 minutes
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+
+          <!-- Signature claim-status card -->
+          <div class="reveal reveal-4">
+            <div class="claim-card" aria-label="Synthetic illustrative claim example">
+              <div class="claim-card__bar">
+                <span class="claim-tag">CLAIM &middot; CPT 73721 &middot; MRI knee &middot; POS 11</span>
+                <span class="claim-tag">Synthetic case &middot; illustrative</span>
+              </div>
+              <div class="p-5">
+                <div class="flex flex-wrap items-center gap-3 mb-5">
+                  <span class="pill pill--denied"><span class="pill__dot"></span>DENIED &middot; CARC 197</span>
+                  <span class="text-muted mono text-sm" aria-hidden="true">&rarr;</span>
+                  <span class="pill pill--resolved"><span class="pill__dot"></span>RESOLVED via retro-auth</span>
+                </div>
+                <p class="mono text-[0.62rem] uppercase tracking-[0.1em] text-muted mb-2">Recovery path</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="tick">evidence</span>
+                  <span class="text-muted text-xs" aria-hidden="true">&rarr;</span>
+                  <span class="tick">packet</span>
+                  <span class="text-muted text-xs" aria-hidden="true">&rarr;</span>
+                  <span class="tick">submit</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
-
-      <!-- Hero headline and subhead -->
-      <h1
-        id="hero-headline"
-        data-providers="Get paid faster, without pulling your clinical team into billing."
-        data-billing="Recover more of the denials you're forced to write off."
-        class="text-4xl font-bold tracking-tight text-gray-900 max-w-3xl mx-auto mb-5"
-      >
-        Cleaner claims, faster recovery, with a human in the loop.
-      </h1>
-      <p
-        id="hero-subhead"
-        data-providers="Denied claims delay your cash and pull clinical staff into records-hunting. The system does that legwork (assembling the evidence and drafting the appeal) so your team reviews and approves instead of chasing."
-        data-billing="Recoverable denials get abandoned when the queue is deep. The system triages denials, assembles the evidence, and drafts the packet, so your team works more cases and writes off less of what's owed."
-        class="text-lg text-gray-600 max-w-2xl mx-auto mb-8"
-      >
-        A supervised workflow layer that helps your team submit cleaner claims and recover more denied revenue. It drafts and assembles the evidence, while your billing staff stay in control of every submission.
-      </p>
-
-      <!-- Primary CTA -->
-      <a
-        id="hero-cta"
-        href="#"
-        class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
-      >Book 20 minutes</a>
-
     </section>
 
-    <section id="reality" class="py-20 px-6 bg-gray-50">
+    <section id="reality" class="py-20 px-6 bg-surface border-y border-line">
       <div class="max-w-4xl mx-auto">
 
-        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-4">
+        <p class="eyebrow eyebrow--denial">835 &middot; Denial Remittance</p>
+        <h2 class="font-semibold tracking-tight text-ink mb-4" style="font-size: clamp(1.8rem, 3.5vw, 2.3rem);">
           Where the claims workflow actually leaks time
         </h2>
 
-        <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+        <p class="text-muted mb-12 max-w-2xl" style="font-size: 1.0625rem; line-height: 1.6;">
           The real cost in a denied claim isn't EDI parsing or interpreting a CARC code.
           It's the hours spent hunting for evidence across systems and organizations, then
           assembling a packet that meets payer-specific requirements. Every other step in
           the 16-step cycle is manageable. Steps 10 and 12 are where the time goes.
         </p>
 
-        <ol class="space-y-3">
+        <ol class="space-y-2.5">
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">1</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">01</span>
             <div>
-              <span class="font-semibold text-gray-800">Registration / Intake</span>
-              <span class="text-gray-600">: Collect patient demographics, insurance card, and referral info at the front desk and enter it into the practice management system.</span>
+              <span class="font-semibold text-ink">Registration / Intake</span>
+              <span class="text-muted">: Collect patient demographics, insurance card, and referral info at the front desk and enter it into the practice management system.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">2</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">02</span>
             <div>
-              <span class="font-semibold text-gray-800">Eligibility Check (270/271)</span>
-              <span class="text-gray-600">: Verify the patient's insurance coverage, plan details, deductible, and whether a prior authorization is required for the planned service.</span>
+              <span class="font-semibold text-ink">Eligibility Check (270/271)</span>
+              <span class="text-muted">: Verify the patient's insurance coverage, plan details, deductible, and whether a prior authorization is required for the planned service.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">3</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">03</span>
             <div>
-              <span class="font-semibold text-gray-800">Prior Authorization / Referral Check</span>
-              <span class="text-gray-600">: Submit an auth request with clinical justification to the payer or UM vendor and attach the approval number to the patient record before the service is performed.</span>
+              <span class="font-semibold text-ink">Prior Authorization / Referral Check</span>
+              <span class="text-muted">: Submit an auth request with clinical justification to the payer or UM vendor and attach the approval number to the patient record before the service is performed.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">4</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">04</span>
             <div>
-              <span class="font-semibold text-gray-800">Documentation, Coding, Charge Capture</span>
-              <span class="text-gray-600">: Verify that CPT codes, ICD-10 diagnoses, modifiers, and units are fully supported by the clinical documentation before claim creation.</span>
+              <span class="font-semibold text-ink">Documentation, Coding, Charge Capture</span>
+              <span class="text-muted">: Verify that CPT codes, ICD-10 diagnoses, modifiers, and units are fully supported by the clinical documentation before claim creation.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">5</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">05</span>
             <div>
-              <span class="font-semibold text-gray-800">Claim Creation (837P)</span>
-              <span class="text-gray-600">: The PM/RCM system assembles the 837P electronic claim with all patient, provider, and service-line data.</span>
+              <span class="font-semibold text-ink">Claim Creation (837P)</span>
+              <span class="text-muted">: The PM/RCM system assembles the 837P electronic claim with all patient, provider, and service-line data.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">6</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">06</span>
             <div>
-              <span class="font-semibold text-gray-800">Claim Scrubbing &amp; Submission</span>
-              <span class="text-gray-600">: Send the claim through the clearinghouse, resolve any front-end rejections, and confirm acceptance via 999/277CA before the timely-filing clock runs out.</span>
+              <span class="font-semibold text-ink">Claim Scrubbing &amp; Submission</span>
+              <span class="text-muted">: Send the claim through the clearinghouse, resolve any front-end rejections, and confirm acceptance via 999/277CA before the timely-filing clock runs out.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">7</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">07</span>
             <div>
-              <span class="font-semibold text-gray-800">Claim Status Check (276/277)</span>
-              <span class="text-gray-600">: Poll the payer for claim status and surface any stuck or pending claims into a follow-up queue with a suggested next action.</span>
+              <span class="font-semibold text-ink">Claim Status Check (276/277)</span>
+              <span class="text-muted">: Poll the payer for claim status and surface any stuck or pending claims into a follow-up queue with a suggested next action.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">8</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">08</span>
             <div>
-              <span class="font-semibold text-gray-800">Remittance / Denial Received (835)</span>
-              <span class="text-gray-600">: Parse the 835 ERA to classify each claim as paid, partial, denied, or takeback and route denials to the denial work queue.</span>
+              <span class="font-semibold text-ink">Remittance / Denial Received (835)</span>
+              <span class="text-muted">: Parse the 835 ERA to classify each claim as paid, partial, denied, or takeback and route denials to the denial work queue.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">9</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">09</span>
             <div>
-              <span class="font-semibold text-gray-800">Denial Triage</span>
-              <span class="text-gray-600">: Review each denial and decide the correct path: retro-auth, corrected resubmission, reconsideration, formal appeal, or write-off.</span>
+              <span class="font-semibold text-ink">Denial Triage</span>
+              <span class="text-muted">: Review each denial and decide the correct path: retro-auth, corrected resubmission, reconsideration, formal appeal, or write-off.</span>
             </div>
           </li>
 
-          <li data-highlight="true" class="flex gap-4 p-4 bg-amber-50 rounded border border-amber-300">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 text-white text-sm font-semibold flex items-center justify-center">10</span>
+          <li data-highlight="true" class="flex gap-4 p-4 bg-surface rounded-lg border border-line border-l-4 border-l-flag">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-flag text-white mono text-sm flex items-center justify-center">10</span>
             <div>
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="font-semibold text-gray-900">Evidence Gathering</span>
-                <span class="text-xs font-semibold uppercase tracking-wide bg-amber-500 text-white px-2 py-0.5 rounded">Biggest time sink</span>
+                <span class="font-semibold text-ink">Evidence Gathering</span>
+                <span class="mono text-[0.62rem] uppercase tracking-[0.1em] text-flag border border-flag/40 bg-flag/10 px-2 py-0.5 rounded">Time sink</span>
               </div>
-              <span class="text-gray-700">Collect the documents required to support the appeal (physician order, radiology read, conservative-care notes, payer medical-necessity policy), often spanning multiple organizations and EHRs.</span>
+              <span class="text-muted">Collect the documents required to support the appeal (physician order, radiology read, conservative-care notes, payer medical-necessity policy), often spanning multiple organizations and EHRs.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">11</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">11</span>
             <div>
-              <span class="font-semibold text-gray-800">Path Decision: Corrected Claim vs. Reconsideration vs. Appeal</span>
-              <span class="text-gray-600">: Choose the right submission route based on the denial reason, payer rules, and deadlines, then format the request accordingly.</span>
+              <span class="font-semibold text-ink">Path Decision: Corrected Claim vs. Reconsideration vs. Appeal</span>
+              <span class="text-muted">: Choose the right submission route based on the denial reason, payer rules, and deadlines, then format the request accordingly.</span>
             </div>
           </li>
 
-          <li data-highlight="true" class="flex gap-4 p-4 bg-amber-50 rounded border border-amber-300">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500 text-white text-sm font-semibold flex items-center justify-center">12</span>
+          <li data-highlight="true" class="flex gap-4 p-4 bg-surface rounded-lg border border-line border-l-4 border-l-flag">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-flag text-white mono text-sm flex items-center justify-center">12</span>
             <div>
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="font-semibold text-gray-900">Packet Drafting</span>
-                <span class="text-xs font-semibold uppercase tracking-wide bg-amber-500 text-white px-2 py-0.5 rounded">Biggest time sink</span>
+                <span class="font-semibold text-ink">Packet Drafting</span>
+                <span class="mono text-[0.62rem] uppercase tracking-[0.1em] text-flag border border-flag/40 bg-flag/10 px-2 py-0.5 rounded">Time sink</span>
               </div>
-              <span class="text-gray-700">Write a medical-necessity narrative tied to documented clinical findings and attach all supporting evidence per payer-specific requirements.</span>
+              <span class="text-muted">Write a medical-necessity narrative tied to documented clinical findings and attach all supporting evidence per payer-specific requirements.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">13</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">13</span>
             <div>
-              <span class="font-semibold text-gray-800">Submission of the Appeal / Retro-Auth Packet</span>
-              <span class="text-gray-600">: Log into the correct payer portal (or fax/mail channel), upload the packet, and capture the confirmation number.</span>
+              <span class="font-semibold text-ink">Submission of the Appeal / Retro-Auth Packet</span>
+              <span class="text-muted">: Log into the correct payer portal (or fax/mail channel), upload the packet, and capture the confirmation number.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">14</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">14</span>
             <div>
-              <span class="font-semibold text-gray-800">Follow-Up Tracking</span>
-              <span class="text-gray-600">: Set a follow-up date, monitor for payer response, and chase the case if no decision arrives before the deadline.</span>
+              <span class="font-semibold text-ink">Follow-Up Tracking</span>
+              <span class="text-muted">: Set a follow-up date, monitor for payer response, and chase the case if no decision arrives before the deadline.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">15</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">15</span>
             <div>
-              <span class="font-semibold text-gray-800">Re-Adjudication and Payment Posting</span>
-              <span class="text-gray-600">: Post the approved payment to the account, reconcile against the contractual allowed amount, and mark the denial case resolved.</span>
+              <span class="font-semibold text-ink">Re-Adjudication and Payment Posting</span>
+              <span class="text-muted">: Post the approved payment to the account, reconcile against the contractual allowed amount, and mark the denial case resolved.</span>
             </div>
           </li>
 
-          <li class="flex gap-4 p-4 bg-white rounded border border-gray-200">
-            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold flex items-center justify-center">16</span>
+          <li class="flex gap-4 p-4 bg-surface rounded-lg border border-line">
+            <span class="flex-shrink-0 w-8 h-8 rounded-md bg-bg text-muted mono text-sm flex items-center justify-center border border-line">16</span>
             <div>
-              <span class="font-semibold text-gray-800">Root-Cause Analytics and Prevention</span>
-              <span class="text-gray-600">: Analyze resolved denials to identify repeat (payer × CPT × ordering-clinic) patterns and push upstream workflow fixes to prevent future denials.</span>
+              <span class="font-semibold text-ink">Root-Cause Analytics and Prevention</span>
+              <span class="text-muted">: Analyze resolved denials to identify repeat (payer × CPT × ordering-clinic) patterns and push upstream workflow fixes to prevent future denials.</span>
             </div>
           </li>
 
@@ -214,11 +452,12 @@
     <section id="helps" class="py-20 px-6">
       <div class="max-w-4xl mx-auto">
 
-        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-4">
+        <p class="eyebrow">Decision Support</p>
+        <h2 class="font-semibold tracking-tight text-ink mb-4" style="font-size: clamp(1.8rem, 3.5vw, 2.3rem);">
           What actually helps, and what doesn't
         </h2>
 
-        <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+        <p class="text-muted mb-12 max-w-2xl" style="font-size: 1.0625rem; line-height: 1.6;">
           We walked one denied claim end-to-end before building anything. Here is what the
           walkthrough actually showed about where automation earns its keep.
         </p>
@@ -227,16 +466,16 @@
 
           <!-- What doesn't help -->
           <div>
-            <h3 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">
-              What doesn't help
+            <h3 class="mono text-sm uppercase tracking-[0.06em] text-denial font-medium mb-4 pb-2 border-b border-denial/25 flex items-center gap-2">
+              <span aria-hidden="true">&times;</span> What doesn't help
             </h3>
             <ul class="space-y-5">
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center font-bold" aria-hidden="true">✕</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-denial border border-denial/30 bg-denial/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&times;</span>
                 <div>
-                  <span class="font-medium text-gray-800">A better claim scrubber</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">A better claim scrubber</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     The claim was structurally clean: correct CPT, ICD-10, modifier, and units.
                     A claim scrubber wouldn't have caught this. Scrubbers work inside the EDI
                     envelope; they don't see the missing prior-auth record.
@@ -245,10 +484,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center font-bold" aria-hidden="true">✕</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-denial border border-denial/30 bg-denial/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&times;</span>
                 <div>
-                  <span class="font-medium text-gray-800">A "draft an appeal letter" feature alone</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">A "draft an appeal letter" feature alone</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     The letter was the easy part; finding the records was the hard part.
                     Generating a narrative paragraph in seconds does nothing if the analyst still
                     spends an hour chasing the physician order and conservative-care notes across
@@ -258,10 +497,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center font-bold" aria-hidden="true">✕</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-denial border border-denial/30 bg-denial/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&times;</span>
                 <div>
-                  <span class="font-medium text-gray-800">Fully autonomous submission</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">Fully autonomous submission</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     Fully autonomous submission isn't realistic. Many payer portals require human
                     MFA, and some payers explicitly prohibit scripted access in their terms of
                     service. The realistic answer: automation prepares, a human submits.
@@ -274,16 +513,16 @@
 
           <!-- What actually helps -->
           <div>
-            <h3 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">
-              What actually helps
+            <h3 class="mono text-sm uppercase tracking-[0.06em] text-teal font-medium mb-4 pb-2 border-b border-teal/25 flex items-center gap-2">
+              <span aria-hidden="true">&check;</span> What actually helps
             </h3>
             <ul class="space-y-5">
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-teal border border-teal/30 bg-teal/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&check;</span>
                 <div>
-                  <span class="font-medium text-gray-800">Pre-service auth gating across organizations</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">Pre-service auth gating across organizations</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     The rendering provider's system should have refused to schedule without an
                     auth record on file. The ordering provider's workflow should have treated
                     auth status as a required field. This is workflow design before any AI enters.
@@ -292,10 +531,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-teal border border-teal/30 bg-teal/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&check;</span>
                 <div>
-                  <span class="font-medium text-gray-800">A missing-evidence finder</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">A missing-evidence finder</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     A system that knows what each denial reason × payer × CPT combination
                     requires, and surfaces or requests those documents automatically, addresses
                     the step that actually consumed most of the analyst's time.
@@ -304,10 +543,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-teal border border-teal/30 bg-teal/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&check;</span>
                 <div>
-                  <span class="font-medium text-gray-800">Payer-specific path routing</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">Payer-specific path routing</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     Knowing which payers allow retro-auth, within what window, and by what
                     channel (and routing each case accordingly) compresses the path-decision
                     step from minutes of manual lookup to seconds.
@@ -316,10 +555,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-teal border border-teal/30 bg-teal/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&check;</span>
                 <div>
-                  <span class="font-medium text-gray-800">Drafted packets with source citations</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">Drafted packets with source citations</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     Pre-filling a medical-necessity narrative from the gathered evidence,
                     with every clinical assertion linked to its source line, lets an analyst
                     review and approve rather than write from scratch.
@@ -328,10 +567,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-teal border border-teal/30 bg-teal/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&check;</span>
                 <div>
-                  <span class="font-medium text-gray-800">Deadline tracking with status polling</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">Deadline tracking with status polling</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     Many recoverable denials are written off not because they can't be won,
                     but because a follow-up date was missed. Automated tracking eliminates
                     that silent revenue leak.
@@ -340,10 +579,10 @@
               </li>
 
               <li class="flex gap-3">
-                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <span class="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md text-teal border border-teal/30 bg-teal/8 mono text-xs flex items-center justify-center font-medium" aria-hidden="true">&check;</span>
                 <div>
-                  <span class="font-medium text-gray-800">Root-cause feedback loop</span>
-                  <p class="text-sm text-gray-600 mt-1">
+                  <span class="font-semibold text-ink">Root-cause feedback loop</span>
+                  <p class="text-sm text-muted mt-1 leading-relaxed">
                     Identifying which payer × ordering-clinic × CPT combinations repeat, and
                     pushing that information upstream, is the only intervention that prevents
                     the same denial from recurring.
@@ -358,14 +597,15 @@
       </div>
     </section>
 
-    <section id="pain" class="py-20 px-6 bg-gray-50">
+    <section id="pain" class="py-20 px-6 bg-surface border-y border-line">
       <div class="max-w-4xl mx-auto">
 
-        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-4">
+        <p class="eyebrow eyebrow--denial">Where It Hurts</p>
+        <h2 class="font-semibold tracking-tight text-ink mb-4" style="font-size: clamp(1.8rem, 3.5vw, 2.3rem);">
           Where it hurts
         </h2>
 
-        <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+        <p class="role-hint text-muted mb-12 max-w-2xl" style="font-size: 1.0625rem; line-height: 1.6;">
           Select your role above to see how the denial burden lands on your team.
         </p>
 
@@ -374,19 +614,19 @@
           <li
             data-providers="Cash is delayed by denials while your team waits for appeals to resolve, stretching the revenue cycle and straining cash flow."
             data-billing="Recoverable denials get abandoned under volume: the queue is too deep to work every case before deadlines pass."
-            class="p-5 bg-white rounded border border-gray-200 text-gray-700"
+            class="p-5 bg-surface rounded-lg border border-line border-l-4 border-l-denial/60 text-ink leading-relaxed"
           >Denials delay cash and create a rework backlog that compounds across the cycle, pushing recovery out by weeks.</li>
 
           <li
             data-providers="Clinical staff get pulled into records-hunting to support appeals, time taken directly away from patient care."
             data-billing="Evidence has to be hunted across multiple systems and organizations, with each appeal consuming hours of analyst time."
-            class="p-5 bg-white rounded border border-gray-200 text-gray-700"
+            class="p-5 bg-surface rounded-lg border border-line border-l-4 border-l-denial/60 text-ink leading-relaxed"
           >The evidence hunt spans systems and organizations, pulling staff away from their core responsibilities.</li>
 
           <li
             data-providers="Without clear deadline tracking, denied claims slip past their appeal window and become write-offs that never needed to happen."
             data-billing="Missed deadlines cause silent write-offs: revenue that could have been recovered is abandoned without a fight."
-            class="p-5 bg-white rounded border border-gray-200 text-gray-700"
+            class="p-5 bg-surface rounded-lg border border-line border-l-4 border-l-denial/60 text-ink leading-relaxed"
           >Missed deadlines and untracked follow-ups turn recoverable revenue into silent write-offs.</li>
 
         </ul>
@@ -396,23 +636,24 @@
     <section id="approach" class="py-20 px-6">
       <div class="max-w-4xl mx-auto">
 
-        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-4">
+        <p class="eyebrow">Human In The Loop</p>
+        <h2 class="font-semibold tracking-tight text-ink mb-4" style="font-size: clamp(1.8rem, 3.5vw, 2.3rem);">
           How we work
         </h2>
 
-        <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+        <p class="text-muted mb-12 max-w-2xl" style="font-size: 1.0625rem; line-height: 1.6;">
           The system is supervised and human-in-the-loop. It drafts, checks, prioritizes,
           and assembles evidence across the claims lifecycle. Your billing or clinical staff
           review and approve before anything is submitted. Here is what that means in practice.
         </p>
 
-        <ul class="space-y-6">
+        <ul class="space-y-5">
 
-          <li class="flex gap-4 p-5 bg-white rounded border border-gray-200">
-            <div class="flex-shrink-0 mt-1 w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold flex items-center justify-center">1</div>
+          <li class="flex gap-4 p-5 bg-surface rounded-lg border border-line">
+            <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-md bg-teal/10 text-teal-700 mono text-sm flex items-center justify-center border border-teal/20">01</div>
             <div>
-              <h3 class="font-semibold text-gray-900 mb-1">Supervised, not autonomous</h3>
-              <p class="text-gray-600">
+              <h3 class="font-semibold text-ink mb-1">Supervised, not autonomous</h3>
+              <p class="text-muted leading-relaxed">
                 The system identifies flags, classifies denials, suggests paths, and drafts packets.
                 Your team makes the call. Nothing is submitted without a human reviewer approving it.
                 This is the design, not a limitation we are working around.
@@ -420,11 +661,11 @@
             </div>
           </li>
 
-          <li class="flex gap-4 p-5 bg-white rounded border border-gray-200">
-            <div class="flex-shrink-0 mt-1 w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold flex items-center justify-center">2</div>
+          <li class="flex gap-4 p-5 bg-surface rounded-lg border border-line">
+            <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-md bg-teal/10 text-teal-700 mono text-sm flex items-center justify-center border border-teal/20">02</div>
             <div>
-              <h3 class="font-semibold text-gray-900 mb-1">We draft and assemble; your team approves</h3>
-              <p class="text-gray-600">
+              <h3 class="font-semibold text-ink mb-1">We draft and assemble; your team approves</h3>
+              <p class="text-muted leading-relaxed">
                 The system produces the evidence checklist, claim readiness review, denial classification,
                 and appeal packet. Submission decisions (including which path, which portal, and
                 whether to proceed at all) remain with your billing staff.
@@ -432,11 +673,11 @@
             </div>
           </li>
 
-          <li class="flex gap-4 p-5 bg-white rounded border border-gray-200">
-            <div class="flex-shrink-0 mt-1 w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold flex items-center justify-center">3</div>
+          <li class="flex gap-4 p-5 bg-surface rounded-lg border border-line">
+            <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-md bg-teal/10 text-teal-700 mono text-sm flex items-center justify-center border border-teal/20">03</div>
             <div>
-              <h3 class="font-semibold text-gray-900 mb-1">Citation-disciplined drafting</h3>
-              <p class="text-gray-600">
+              <h3 class="font-semibold text-ink mb-1">Citation-disciplined drafting</h3>
+              <p class="text-muted leading-relaxed">
                 Every clinical assertion in a packet draft traces to a specific source line in the
                 record: the physician order, the radiology read, the payer's published medical-necessity
                 criteria. If a claim cannot be sourced to the record, it is not drafted. No invented
@@ -445,11 +686,11 @@
             </div>
           </li>
 
-          <li class="flex gap-4 p-5 bg-white rounded border border-gray-200">
-            <div class="flex-shrink-0 mt-1 w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold flex items-center justify-center">4</div>
+          <li class="flex gap-4 p-5 bg-surface rounded-lg border border-line">
+            <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-md bg-teal/10 text-teal-700 mono text-sm flex items-center justify-center border border-teal/20">04</div>
             <div>
-              <h3 class="font-semibold text-gray-900 mb-1">Synthetic-data demos: no PHI required to evaluate</h3>
-              <p class="text-gray-600">
+              <h3 class="font-semibold text-ink mb-1">Synthetic-data demos: no PHI required to evaluate</h3>
+              <p class="text-muted leading-relaxed">
                 We can walk through the complete workflow (denial intake, evidence assembly, packet
                 drafting, follow-up tracking) using synthetic claims and public code sets. You can
                 evaluate whether the approach fits your operation before any real patient data is
@@ -458,11 +699,11 @@
             </div>
           </li>
 
-          <li class="flex gap-4 p-5 bg-white rounded border border-gray-200">
-            <div class="flex-shrink-0 mt-1 w-8 h-8 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold flex items-center justify-center">5</div>
+          <li class="flex gap-4 p-5 bg-surface rounded-lg border border-line">
+            <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-md bg-teal/10 text-teal-700 mono text-sm flex items-center justify-center border border-teal/20">05</div>
             <div>
-              <h3 class="font-semibold text-gray-900 mb-1">What the system does not replace</h3>
-              <p class="text-gray-600">
+              <h3 class="font-semibold text-ink mb-1">What the system does not replace</h3>
+              <p class="text-muted leading-relaxed">
                 The system is not a replacement for your billing team, your certified coders, your
                 payer contracts, or clinical judgment. It reduces manual rework on the steps that
                 consume the most time (evidence gathering, packet assembly, deadline tracking),
@@ -475,14 +716,15 @@
       </div>
     </section>
 
-    <section id="trust" class="py-20 px-6 bg-gray-50">
+    <section id="trust" class="on-dark py-20 px-6 bg-teal-deep text-white">
       <div class="max-w-4xl mx-auto">
 
-        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-6">
+        <p class="eyebrow eyebrow--light">Company Credentials</p>
+        <h2 class="font-semibold tracking-tight text-white mb-6" style="font-size: clamp(1.8rem, 3.5vw, 2.3rem);">
           Built by IbexLabs
         </h2>
 
-        <p class="text-lg text-gray-700 max-w-3xl mb-10 leading-relaxed">
+        <p class="text-[#CFE8EC] max-w-3xl mb-10 leading-relaxed" style="font-size: 1.0625rem;">
           An AWS Premier Tier Services Partner and 2025 AWS MSP Partner of the Year, AWS Level 1 MSSP,
           with 100+ AWS certifications and a managed cloud security practice that delivers
           HIPAA-, SOC 2-, and HITRUST-aligned infrastructure for healthcare organizations today.
@@ -491,27 +733,28 @@
         </p>
 
         <ul class="flex flex-wrap gap-3" aria-label="IbexLabs credentials">
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">AWS Premier Tier Services Partner</li>
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">2025 AWS MSP Partner of the Year</li>
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">AWS Level 1 MSSP</li>
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">100+ AWS certifications</li>
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">HIPAA-aligned</li>
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">SOC 2-aligned</li>
-          <li class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded">HITRUST-aligned</li>
+          <li class="chip">AWS Premier Tier Services Partner</li>
+          <li class="chip">2025 AWS MSP Partner of the Year</li>
+          <li class="chip">AWS Level 1 MSSP</li>
+          <li class="chip">100+ AWS certifications</li>
+          <li class="chip">HIPAA-aligned</li>
+          <li class="chip">SOC 2-aligned</li>
+          <li class="chip">HITRUST-aligned</li>
         </ul>
 
       </div>
     </section>
   </main>
 
-  <footer id="cta" class="py-20 px-6 bg-blue-700 text-white text-center">
+  <footer id="cta" class="py-20 px-6 bg-bg border-t border-line text-center">
     <div class="max-w-2xl mx-auto">
 
-      <h2 class="text-3xl font-bold tracking-tight mb-4">
+      <p class="eyebrow justify-center" style="justify-content:center;">Next Step</p>
+      <h2 class="font-semibold tracking-tight text-ink mb-4" style="font-size: clamp(1.8rem, 3.5vw, 2.3rem);">
         Let's walk your denial workflow
       </h2>
 
-      <p class="text-blue-100 text-lg mb-8 max-w-xl mx-auto">
+      <p class="text-muted mb-8 max-w-xl mx-auto leading-relaxed" style="font-size: 1.0625rem;">
         Bring a real denial type; we'll map it to how the system handles evidence gathering,
         path routing, and packet drafting. No pitch deck, no fabricated numbers.
       </p>
@@ -519,14 +762,17 @@
       <a
         id="footer-cta"
         href="#"
-        class="inline-block px-7 py-3 bg-white text-blue-700 font-semibold rounded hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-blue-700"
-      >Book 20 minutes</a>
+        class="inline-flex items-center gap-2 px-7 py-3 bg-teal text-white font-medium rounded-lg hover:bg-teal-700 transition-colors"
+      >
+        Book 20 minutes
+        <span aria-hidden="true">&rarr;</span>
+      </a>
 
-      <p class="mt-6 text-blue-200 text-sm">
-        Questions? <span id="footer-email">sales@ibexlabs.com</span>
+      <p class="mt-6 text-muted text-sm">
+        Questions? <span id="footer-email" class="mono text-ink">sales@ibexlabs.com</span>
       </p>
 
-      <p class="mt-10 text-blue-300 text-xs">
+      <p class="mt-10 mono text-muted text-xs tracking-[0.08em]">
         &copy; IbexLabs
       </p>
 
