@@ -211,8 +211,151 @@
       </div>
     </section>
 
-    <section id="helps">
-      <!-- What actually helps vs what doesn't: filled in by a later task -->
+    <section id="helps" class="py-20 px-6">
+      <div class="max-w-4xl mx-auto">
+
+        <h2 class="text-3xl font-bold tracking-tight text-gray-900 mb-4">
+          What actually helps — and what doesn't
+        </h2>
+
+        <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+          We walked one denied claim end-to-end before building anything. Here is what the
+          walkthrough actually showed about where automation earns its keep.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-8">
+
+          <!-- What doesn't help -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">
+              What doesn't help
+            </h3>
+            <ul class="space-y-5">
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center font-bold" aria-hidden="true">✕</span>
+                <div>
+                  <span class="font-medium text-gray-800">A better claim scrubber</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    The claim was structurally clean — correct CPT, ICD-10, modifier, and units.
+                    A claim scrubber wouldn't have caught this. Scrubbers work inside the EDI
+                    envelope; they don't see the missing prior-auth record.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center font-bold" aria-hidden="true">✕</span>
+                <div>
+                  <span class="font-medium text-gray-800">A "draft an appeal letter" feature alone</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    The letter was the easy part — finding the records was the hard part.
+                    Generating a narrative paragraph in seconds does nothing if the analyst still
+                    spends an hour chasing the physician order and conservative-care notes across
+                    organizations.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center font-bold" aria-hidden="true">✕</span>
+                <div>
+                  <span class="font-medium text-gray-800">Fully autonomous submission</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    Fully autonomous submission isn't realistic. Many payer portals require human
+                    MFA, and some payers explicitly prohibit scripted access in their terms of
+                    service. The realistic answer: automation prepares, a human submits.
+                  </p>
+                </div>
+              </li>
+
+            </ul>
+          </div>
+
+          <!-- What actually helps -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">
+              What actually helps
+            </h3>
+            <ul class="space-y-5">
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <div>
+                  <span class="font-medium text-gray-800">Pre-service auth gating across organizations</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    The rendering provider's system should have refused to schedule without an
+                    auth record on file. The ordering provider's workflow should have treated
+                    auth status as a required field. This is workflow design before any AI enters.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <div>
+                  <span class="font-medium text-gray-800">A missing-evidence finder</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    A system that knows what each denial reason × payer × CPT combination
+                    requires — and surfaces or requests those documents automatically — addresses
+                    the step that actually consumed most of the analyst's time.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <div>
+                  <span class="font-medium text-gray-800">Payer-specific path routing</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    Knowing which payers allow retro-auth, within what window, and by what
+                    channel — and routing each case accordingly — compresses the path-decision
+                    step from minutes of manual lookup to seconds.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <div>
+                  <span class="font-medium text-gray-800">Drafted packets with source citations</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    Pre-filling a medical-necessity narrative from the gathered evidence —
+                    with every clinical assertion linked to its source line — lets an analyst
+                    review and approve rather than write from scratch.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <div>
+                  <span class="font-medium text-gray-800">Deadline tracking with status polling</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    Many recoverable denials are written off not because they can't be won,
+                    but because a follow-up date was missed. Automated tracking eliminates
+                    that silent revenue leak.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-xs flex items-center justify-center font-bold" aria-hidden="true">✓</span>
+                <div>
+                  <span class="font-medium text-gray-800">Root-cause feedback loop</span>
+                  <p class="text-sm text-gray-600 mt-1">
+                    Identifying which payer × ordering-clinic × CPT combinations repeat, and
+                    pushing that information upstream, is the only intervention that prevents
+                    the same denial from recurring.
+                  </p>
+                </div>
+              </li>
+
+            </ul>
+          </div>
+
+        </div>
+      </div>
     </section>
 
     <section id="pain">
