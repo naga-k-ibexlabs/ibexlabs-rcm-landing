@@ -111,14 +111,32 @@
       letter-spacing: 0.04em;
       padding: 0.5rem 1.1rem;
       border-radius: 999px;
-      color: var(--muted);
-      background: transparent;
-      transition: background-color .18s ease, color .18s ease;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: background-color .18s ease, color .18s ease, border-color .18s ease;
     }
-    .seg-btn:hover { color: var(--teal); }
+    .seg-btn:hover {
+      color: var(--teal);
+      border-color: var(--teal);
+      background: #EAF3F4;
+    }
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
     .seg-btn[aria-pressed="true"] {
       background: var(--teal);
       color: #fff;
+      border-color: var(--teal);
+    }
+    .seg-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     /* Mono code/label helpers */
@@ -215,7 +233,8 @@
       <div class="max-w-5xl mx-auto">
 
         <!-- Audience toggle: segmented control -->
-        <div class="flex justify-center md:justify-start mb-10 reveal reveal-1">
+        <div class="flex flex-wrap justify-center md:justify-start items-center gap-3 mb-10 reveal reveal-1">
+          <span class="seg-label">View as</span>
           <div class="seg-group" role="group" aria-label="Select your audience">
             <button
               data-audience="providers"
@@ -270,7 +289,6 @@
             <div class="claim-card" aria-label="Synthetic illustrative claim example">
               <div class="claim-card__bar">
                 <span class="claim-tag">CLAIM &middot; CPT 73721 &middot; MRI knee &middot; POS 11</span>
-                <span class="claim-tag">Synthetic case &middot; illustrative</span>
               </div>
               <div class="p-5">
                 <div class="flex flex-wrap items-center gap-3 mb-5">
