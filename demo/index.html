@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IbexLabs RCM &middot; attachment finder demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --teal:#1f6f6b; --teal-dk:#175753; --ink:#1a1a1a; --line:rgba(0,0,0,.12); --paper:#fdfcfa; --amber:#a56312; --amber-bg:#fdf3e3; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:#eceae5; color:var(--ink); font-family:'Inter Tight',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+
+  .stage{ max-width:760px; margin:0 auto; padding:30px 20px 70px; }
+  .stage-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 4px; }
+  .stage-title{ font:600 14px 'Inter Tight'; color:#161616; }
+  .stage-title b{ color:var(--teal); }
+  .stage-sub{ margin:0 0 18px; font:400 12.5px/1.5 'Inter Tight'; color:rgba(0,0,0,.5); }
+  .restart{ font:600 11.5px 'Inter Tight'; color:rgba(0,0,0,.6); padding:6px 12px; border:1.5px solid rgba(0,0,0,.22); border-radius:7px; background:var(--paper); cursor:pointer; }
+  .restart:hover{ border-color:var(--teal); color:var(--teal); }
+
+  /* fake browser */
+  .app-card{ background:var(--paper); border:1px solid var(--line); border-radius:11px; box-shadow:0 4px 22px rgba(0,0,0,.09); overflow:hidden; }
+  .browser-bar{ display:flex; align-items:center; gap:7px; padding:9px 13px; border-bottom:1px solid var(--line); background:#ebe8e2; }
+  .dot{ width:9px; height:9px; border-radius:50%; background:rgba(0,0,0,.18); }
+  .url{ margin-left:8px; flex:1; max-width:240px; height:19px; border-radius:5px; background:rgba(0,0,0,.06); display:flex; align-items:center; padding:0 9px; font:500 10px ui-monospace,Menlo,monospace; color:rgba(0,0,0,.42); }
+  .synced{ margin-left:auto; font:600 9.5px 'Inter Tight'; color:var(--teal); background:#e9f3f1; padding:4px 10px; border-radius:20px; display:flex; align-items:center; gap:5px; }
+  .synced::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--teal); }
+
+  /* app top bar */
+  .app-top{ display:flex; align-items:center; gap:9px; padding:12px 22px; border-bottom:1px solid var(--line); }
+  .logo{ font:700 14px 'Inter Tight'; color:var(--ink); display:flex; align-items:center; gap:7px; }
+  .logo .spark{ width:16px; height:16px; border-radius:5px; background:var(--teal); display:inline-block; }
+  .proto-pill{ margin-left:auto; font:700 9px 'Inter Tight'; letter-spacing:.05em; text-transform:uppercase; color:rgba(0,0,0,.42); background:rgba(0,0,0,.05); padding:4px 9px; border-radius:20px; }
+
+  .body{ padding:22px 24px 26px; }
+
+  .tag{ display:inline-flex; align-items:center; gap:6px; font:700 10.5px 'Inter Tight'; letter-spacing:.03em; text-transform:uppercase; padding:5px 11px; border-radius:20px; }
+  .tag.doc{ background:var(--amber-bg); color:var(--amber); }
+  .tag.win{ background:#e3f1ef; color:var(--teal); }
+
+  .case-line{ font-size:12.5px; color:rgba(0,0,0,.5); margin:13px 0 5px; }
+  .mono{ font-family:ui-monospace,Menlo,monospace; font-size:.92em; }
+  .headline{ font:500 15.5px/1.5 'Inter Tight'; margin:0 0 4px; }
+  .amount{ color:var(--teal); font-weight:700; }
+
+  .btn{ background:var(--ink); color:#fff; border:0; border-radius:8px; padding:11px 18px; font:600 13px 'Inter Tight'; cursor:pointer; display:inline-flex; align-items:center; gap:9px; transition:transform .08s, background .15s; }
+  .btn:hover{ background:#000; }
+  .btn:active{ transform:translateY(1px); }
+  .btn.ghost{ background:transparent; color:rgba(0,0,0,.6); border:1.5px solid rgba(0,0,0,.2); }
+  .btn.ghost:hover{ border-color:var(--teal); color:var(--teal); }
+  .btn[disabled]{ opacity:.4; cursor:not-allowed; }
+  .btn .spin{ width:14px; height:14px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .panel{ border:1px solid var(--line); border-radius:10px; padding:15px 16px; margin:16px 0 0; background:#fff; }
+  .panel.found-panel{ background:#f4faf9; }
+  .plabel{ font:700 10px 'Inter Tight'; letter-spacing:.04em; text-transform:uppercase; color:rgba(0,0,0,.45); margin:0 0 11px; display:flex; align-items:center; gap:8px; }
+
+  .ev{ display:flex; align-items:center; gap:11px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .ev:last-child{ border-bottom:0; }
+  .ev .ico{ width:22px; height:22px; border-radius:6px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  .ev .ico.pending{ background:rgba(0,0,0,.06); color:rgba(0,0,0,.3); }
+  .ev .ico.done{ background:var(--teal); color:#fff; }
+  .ev .txt{ flex:1; }
+  .ev .txt small{ display:block; color:rgba(0,0,0,.45); font-size:11px; margin-top:1px; }
+  .ev .status{ font-size:11px; color:rgba(0,0,0,.4); }
+  .ev.is-pending .status-found{ display:none; }
+  .ev.is-found .status-pending{ display:none; }
+  .ev.is-found .status-found{ color:var(--teal); font-weight:600; }
+
+  .foot{ display:flex; align-items:center; gap:12px; margin-top:20px; flex-wrap:wrap; }
+  .foot .note{ font-size:11.5px; color:rgba(0,0,0,.5); }
+
+  .why{ font-size:12px; line-height:1.55; color:rgba(0,0,0,.55); margin:14px 0 0; padding:12px 14px; border-left:3px solid var(--teal); background:rgba(31,111,107,.05); border-radius:0 8px 8px 0; }
+  .why b{ color:var(--ink); }
+
+  /* success state */
+  .hidden{ display:none !important; }
+  .success .check-big{ width:46px; height:46px; border-radius:50%; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 0 12px; }
+  .kv{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .kv:last-child{ border-bottom:0; }
+  .kv .k{ color:rgba(0,0,0,.5); }
+  .handnote{ font-family:'Caveat',cursive; font-size:18px; color:var(--teal-dk); transform:rotate(-1.5deg); display:inline-block; margin-top:6px; }
+  .fade-in{ animation:fade .35s ease both; }
+  @keyframes fade{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="stage-head">
+    <div class="stage-title"><b>IbexLabs RCM</b> &middot; attachment finder</div>
+    <button class="restart" onclick="reset()">Restart demo</button>
+  </div>
+  <p class="stage-sub">Sample case, prototype for discussion. A denied dental claim that just needs the right evidence, found and resubmitted in two clicks.</p>
+
+  <div class="app-card">
+    <div class="browser-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="url">app.ibexlabs.com/claim/7731</span>
+      <span class="synced">Synced with your PMS</span>
+    </div>
+    <div class="app-top">
+      <span class="logo"><span class="spark"></span>IbexLabs</span>
+      <span class="proto-pill">Prototype &middot; sample data</span>
+    </div>
+
+    <!-- ===== WORKING VIEW ===== -->
+    <div class="body" id="view-work">
+      <span class="tag doc">Payer needs evidence</span>
+      <div class="case-line">David P. &middot; <span class="mono">D3330</span> molar root canal (tooth&nbsp;#19) &middot; Delta Dental</div>
+      <p class="headline">Delta paused this claim (<span class="mono">CARC&nbsp;252</span>, "attachment required"). It wants a periapical x-ray and a narrative before it releases <span class="amount">$1,100</span>.</p>
+
+      <div class="panel" id="ev-panel">
+        <div class="plabel"><span id="ev-title">What Delta needs for a D3330</span></div>
+
+        <div class="ev is-pending" data-ev>
+          <span class="ico pending">&middot;</span>
+          <span class="txt">Periapical radiograph, tooth #19<small>post-op, shows the fill</small></span>
+          <span class="status status-pending">required</span>
+          <span class="status status-found">&#10003; found in imaging</span>
+        </div>
+        <div class="ev is-pending" data-ev>
+          <span class="ico pending">&middot;</span>
+          <span class="txt">Pre-op x-ray + working-length film<small>establishes medical necessity</small></span>
+          <span class="status status-pending">required</span>
+          <span class="status status-found">&#10003; found in imaging</span>
+        </div>
+        <div class="ev is-pending" data-ev>
+          <span class="ico pending">&middot;</span>
+          <span class="txt">Narrative tied to the films<small>Delta endodontic policy</small></span>
+          <span class="status status-pending">required</span>
+          <span class="status status-found">&#10003; drafted for review</span>
+        </div>
+        <div class="ev is-pending" data-ev>
+          <span class="ico pending">&middot;</span>
+          <span class="txt">FastAttach packet<small>NEA tracking number</small></span>
+          <span class="status status-pending">required</span>
+          <span class="status status-found">&#10003; assembled &middot; NEA #4471902</span>
+        </div>
+      </div>
+
+      <div class="why">
+        Knowing which attachment each payer wants for each CDT code is tribal knowledge that lives in one person's head. <b>We encode it</b>, so a "send us the x-ray" denial resolves in a click instead of a phone call and a re-do.
+      </div>
+
+      <div class="foot">
+        <button class="btn" id="btn-find" onclick="findEvidence()"><span id="find-label">Find required evidence in my records</span></button>
+        <button class="btn hidden" id="btn-submit" onclick="submitClaim()">Review &amp; resubmit with attachments</button>
+        <span class="note" id="foot-note">Nothing is sent until you approve it.</span>
+      </div>
+    </div>
+
+    <!-- ===== SUCCESS VIEW ===== -->
+    <div class="body success hidden" id="view-done">
+      <div class="check-big">&#10003;</div>
+      <span class="tag win">Resubmitted with evidence</span>
+      <p class="headline" style="margin-top:12px;">Sent to Delta Dental through FastAttach with the full packet attached.</p>
+      <div class="panel">
+        <div class="kv"><span class="k">Claim</span><span>David P. &middot; <span class="mono">D3330</span> #19</span></div>
+        <div class="kv"><span class="k">Attachments</span><span>3 images + narrative &middot; <span class="mono">NEA #4471902</span></span></div>
+        <div class="kv"><span class="k">Expected payment</span><span class="amount">+$1,100</span></div>
+        <div class="kv"><span class="k">Follow-up</span><span>auto-scheduled, 14 days</span></div>
+      </div>
+      <div class="handnote">one denial down, without a single phone call</div>
+      <div class="foot">
+        <button class="btn ghost" onclick="reset()">Run it again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var revealTimers = [];
+  function clearTimers(){ revealTimers.forEach(clearTimeout); revealTimers = []; }
+
+  function findEvidence(){
+    var btn = document.getElementById('btn-find');
+    var label = document.getElementById('find-label');
+    btn.setAttribute('disabled','');
+    label.innerHTML = 'Searching your records <span class="spin"></span>';
+    document.getElementById('foot-note').textContent = 'Scanning imaging, perio, and chart notes...';
+
+    var items = document.querySelectorAll('#ev-panel [data-ev]');
+    items.forEach(function(el, i){
+      revealTimers.push(setTimeout(function(){
+        el.classList.remove('is-pending');
+        el.classList.add('is-found','fade-in');
+        var ico = el.querySelector('.ico');
+        ico.classList.remove('pending'); ico.classList.add('done'); ico.innerHTML = '&#10003;';
+      }, 450 + i*520));
+    });
+
+    revealTimers.push(setTimeout(function(){
+      document.getElementById('ev-title').textContent = 'Found in your records, packet ready';
+      btn.classList.add('hidden');
+      var sub = document.getElementById('btn-submit');
+      sub.classList.remove('hidden'); sub.classList.add('fade-in');
+      document.getElementById('foot-note').textContent = 'Review each item, then approve. Nothing is sent until you do.';
+    }, 450 + items.length*520 + 200));
+  }
+
+  function submitClaim(){
+    document.getElementById('view-work').classList.add('hidden');
+    var done = document.getElementById('view-done');
+    done.classList.remove('hidden'); done.classList.add('fade-in');
+  }
+
+  function reset(){
+    clearTimers();
+    document.getElementById('view-done').classList.add('hidden');
+    document.getElementById('view-work').classList.remove('hidden');
+    document.getElementById('ev-title').textContent = 'What Delta needs for a D3330';
+    document.querySelectorAll('#ev-panel [data-ev]').forEach(function(el){
+      el.classList.remove('is-found','fade-in'); el.classList.add('is-pending');
+      var ico = el.querySelector('.ico'); ico.classList.remove('done'); ico.classList.add('pending'); ico.innerHTML = '&middot;';
+    });
+    var btn = document.getElementById('btn-find');
+    btn.classList.remove('hidden'); btn.removeAttribute('disabled');
+    document.getElementById('find-label').textContent = 'Find required evidence in my records';
+    document.getElementById('btn-submit').classList.add('hidden');
+    document.getElementById('foot-note').textContent = 'Nothing is sent until you approve it.';
+  }
+</script>
+</body>
+</html>
